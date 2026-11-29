@@ -53,3 +53,13 @@ python3 scripts/add-pypi-wheel.py v314.0.7 wikipedia-api 0.16.0 wikipediaapi
 ```
 
 The site answers the library's requests from saved Wikipedia answers (the page's `connect-src` blocks other origins); the wheels themselves are unchanged copies from PyPI.
+
+## pyarrow, polars, duckdb (added 2026-11-29)
+
+`pyarrow` 22.0.0, `polars` 1.33.1 and `duckdb` 1.5.1 (with `pyodide-unix-timezones` 1.0.0, which `pyarrow` needs) were added for the unit on large data (Parquet files, lazy engines, SQL on a table in memory). They are the wheels of the official Pyodide 314.0.7 release, copied unchanged and checked against the SHA-256 of the release's lock file (together about 37 MB, each under the 25 MiB limit of a Cloudflare Pages file; loaded only when a box imports them). They were added with:
+
+```
+python3 scripts/add-official-package.py <extracted pyodide-314.0.7 release>/pyodide v314.0.7 pyarrow polars duckdb
+```
+
+The new script `scripts/add-official-package.py` adds packages and their missing dependencies from an official release of the same version (same ABI) to an existing folder and registers them in `pyodide-lock.json`; it removes nothing. Checked in Chromium with this folder served in place of the host (a copy of the folder, Pyodide 314.0.7): `import pandas, pyarrow, polars, duckdb` load through `loadPackagesFromImports`; a Parquet round trip with `to_parquet`/`read_parquet(columns=...)`, a lazy Polars query (`from_pandas`, `lazy`, `filter`, `group_by`, `agg`, `collect`) and a DuckDB SQL query on a pandas table give the expected results (about 15.7 s from a cold start to the last result on a local server, including the core).
